@@ -94,6 +94,7 @@ GEM
     debug (1.12.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
+    diff-lcs (1.6.2)
     dotenv (3.2.0)
     drb (2.3.0)
     ed25519 (1.4.0)
@@ -207,6 +208,9 @@ GEM
     raabro (1.5.0)
     racc (1.8.1)
     rack (3.2.9)
+    rack-cors (3.0.0)
+      logger
+      rack (>= 3.0.14)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -255,9 +259,28 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
+    redis-client (0.32.0)
+      connection_pool
     regexp_parser (2.13.4)
     reline (0.8.0)
       io-console (~> 0.9)
+    rspec-core (3.13.7)
+      rspec-support (~> 3.13.0)
+    rspec-expectations (3.13.6)
+      diff-lcs (>= 1.2.0, < 2.0)
+      rspec-support (~> 3.13.0)
+    rspec-mocks (3.13.9)
+      diff-lcs (>= 1.2.0, < 2.0)
+      rspec-support (~> 3.13.0)
+    rspec-rails (8.1.0)
+      actionpack (>= 7.2)
+      activesupport (>= 7.2)
+      railties (>= 7.2)
+      rspec-core (>= 3.13.0, < 5.0.0)
+      rspec-expectations (>= 3.13.0, < 5.0.0)
+      rspec-mocks (>= 3.13.0, < 5.0.0)
+      rspec-support (>= 3.13.0, < 5.0.0)
+    rspec-support (3.13.8)
     rubocop (1.93.0)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
@@ -293,6 +316,12 @@ GEM
       ffi (~> 1.12)
       logger
     securerandom (0.4.1)
+    sidekiq (8.1.8)
+      connection_pool (>= 3.0.0)
+      json (>= 2.16.0)
+      logger (>= 1.7.0)
+      rack (>= 3.2.0)
+      redis-client (>= 0.29.0)
     solid_cable (4.1.0)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -350,12 +379,16 @@ DEPENDENCIES
   brakeman
   bundler-audit
   debug
+  dotenv (~> 3.2)
   image_processing (~> 1.2)
   kamal
   pg (~> 1.1)
   puma (>= 5.0)
+  rack-cors (~> 3.0)
   rails (~> 8.1.4, >= 8.1.4.1)
+  rspec-rails (~> 8.1)
   rubocop-rails-omakase
+  sidekiq (~> 8.1)
   solid_cable
   solid_cache
   solid_queue
