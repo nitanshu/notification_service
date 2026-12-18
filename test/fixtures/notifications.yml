@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  recipient_id: MyString
+  recipient_contact: MyString
+  event_type: MyString
+  source_service: MyString
+  subject_type: MyString
+  subject_id: MyString
+  channel: MyString
+  title: MyString
+  body: MyText
+  metadata: 
+  status: MyString
+
+two:
+  recipient_id: MyString
+  recipient_contact: MyString
+  event_type: MyString
+  source_service: MyString
+  subject_type: MyString
+  subject_id: MyString
+  channel: MyString
+  title: MyString
+  body: MyText
+  metadata: 
+  status: MyString
