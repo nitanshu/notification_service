@@ -1,4 +1,6 @@
 class Notification < ApplicationRecord
+  validates :idempotency_key, uniqueness: true, allow_nil: true
+
   after_commit :enqueue_delivery, on: :create
 
   private

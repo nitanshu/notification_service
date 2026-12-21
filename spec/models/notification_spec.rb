@@ -23,4 +23,13 @@ RSpec.describe Notification, type: :model do
     expect(DeliverNotificationWorker.jobs.size).to eq(1)
     expect(DeliverNotificationWorker.jobs.first["args"]).to eq([ notification.id ])
   end
+
+  it "validates uniqueness of idempotency_key while allowing nil" do
+    Notification.create!(recipient_id: "u1", idempotency_key: nil)
+    Notification.create!(recipient_id: "u2", idempotency_key: nil)
+
+    Notification.create!(recipient_id: "u3", idempotency_key: "key-1")
+    duplicate = Notification.new(recipient_id: "u4", idempotency_key: "key-1")
+    expect(duplicate).not_to be_valid
+  end
 end

@@ -7,13 +7,27 @@ class NotificationsController < ApplicationController
   end
 
   def create
-    notification = Notification.new(notification_params)
+    attrs = notification_params.to_h
+    idempotency_key = attrs["idempotency_key"].presence || request.headers["Idempotency-Key"].presence
+
+    if idempotency_key.present?
+      if (existing = Notification.find_by(idempotency_key: idempotency_key))
+        return render json: existing, status: :ok
+      end
+
+      attrs["idempotency_key"] = idempotency_key
+    end
+
+    notification = Notification.new(attrs)
 
     if notification.save
       render json: notification, status: :created
     else
       render json: { errors: notification.errors.full_messages }, status: :unprocessable_entity
     end
+  rescue ActiveRecord::RecordNotUnique
+    existing = Notification.find_by!(idempotency_key: idempotency_key)
+    render json: existing, status: :ok
   end
 
   private
@@ -30,6 +44,7 @@ class NotificationsController < ApplicationController
       :channel,
       :title,
       :body,
+      :idempotency_key,
       metadata: {}
     )
   end

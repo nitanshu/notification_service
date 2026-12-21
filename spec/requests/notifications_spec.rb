@@ -79,6 +79,44 @@ RSpec.describe "Notifications API", type: :request do
       expect(ActionMailer::Base.deliveries.last.to).to eq([ "user99@example.com" ])
     end
 
+    it "is idempotent when retrying with the same Idempotency-Key header" do
+      headers = internal_headers.merge("Idempotency-Key" => "order-123-created")
+
+      expect {
+        post "/notifications", params: valid_payload, headers: headers, as: :json
+      }.to change(Notification, :count).by(1)
+      expect(response).to have_http_status(:created)
+      first_id = JSON.parse(response.body)["id"]
+
+      expect {
+        post "/notifications", params: valid_payload, headers: headers, as: :json
+      }.not_to change(Notification, :count)
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["id"]).to eq(first_id)
+
+      expect(DeliverNotificationWorker.jobs.size).to eq(1)
+      DeliverNotificationWorker.drain
+      expect(ActionMailer::Base.deliveries.size).to eq(1)
+    end
+
+    it "is idempotent when retrying with the same idempotency_key param" do
+      payload = valid_payload.merge(idempotency_key: "order-456-created")
+
+      expect {
+        post "/notifications", params: payload, headers: internal_headers, as: :json
+      }.to change(Notification, :count).by(1)
+      expect(response).to have_http_status(:created)
+      first_id = JSON.parse(response.body)["id"]
+
+      expect {
+        post "/notifications", params: payload, headers: internal_headers, as: :json
+      }.not_to change(Notification, :count)
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["id"]).to eq(first_id)
+
+      expect(DeliverNotificationWorker.jobs.size).to eq(1)
+    end
+
     it "returns 422 Unprocessable Entity when save fails" do
       allow_any_instance_of(Notification).to receive(:save).and_return(false)
 

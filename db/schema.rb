@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_084356) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_100620) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,7 +28,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_084356) do
     t.string "status", default: "pending", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "idempotency_key"
     t.index ["event_type"], name: "index_notifications_on_event_type"
+    t.index ["idempotency_key"], name: "index_notifications_on_idempotency_key", unique: true
     t.index ["recipient_id"], name: "index_notifications_on_recipient_id"
     t.index ["subject_id"], name: "index_notifications_on_subject_id"
     t.index ["subject_type", "subject_id"], name: "index_notifications_on_subject_type_and_subject_id"
