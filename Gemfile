@@ -58,3 +58,5 @@ gem "rspec-rails", "~> 8.1", groups: [ :development, :test ]
 gem "sidekiq", "~> 8.1"
 
 gem "jwt", "~> 3.5"
+
+gem "letter_opener", "~> 1.10", group: :development
