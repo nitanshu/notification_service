@@ -19,6 +19,6 @@ class CreateNotifications < ActiveRecord::Migration[8.1]
     add_index :notifications, :event_type
     add_index :notifications, :subject_type
     add_index :notifications, :subject_id
-    add_index :notifications, [:subject_type, :subject_id]
+    add_index :notifications, [ :subject_type, :subject_id ]
   end
 end

@@ -7,4 +7,3 @@ class Notification < ApplicationRecord
     DeliverNotificationWorker.perform_async(id)
   end
 end
-

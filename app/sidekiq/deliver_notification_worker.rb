@@ -14,7 +14,7 @@ class DeliverNotificationWorker
     )
 
     if notification.channel == "email" && notification.recipient_contact.present?
-      NotificationMailer.deliver_notification(notification).deliver_now
+      NotificationMailer.order_email(notification).deliver_now
     end
 
     notification.update!(status: "sent")

@@ -1,7 +1,7 @@
 class NotificationMailer < ApplicationMailer
   default from: ENV.fetch("MAILER_FROM", "notifications@example.com")
 
-  def deliver_notification(notification)
+  def order_email(notification)
     mail(
       to: notification.recipient_contact,
       subject: notification.title.presence || "Notification",
@@ -9,4 +9,6 @@ class NotificationMailer < ApplicationMailer
       content_type: "text/plain"
     )
   end
+
+  alias_method :deliver_notification, :order_email
 end

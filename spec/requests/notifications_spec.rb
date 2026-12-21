@@ -15,6 +15,11 @@ RSpec.describe "Notifications API", type: :request do
   end
 
   describe "POST /notifications" do
+    let(:internal_headers) do
+      token = InternalJwt.encode(issuer: "order_api", audience: "notification_service")
+      { "Authorization" => "Bearer #{token}" }
+    end
+
     let(:valid_payload) do
       {
         recipient_id: "user-99",
@@ -30,9 +35,24 @@ RSpec.describe "Notifications API", type: :request do
       }
     end
 
+    it "returns 401 Unauthorized when Authorization header is missing" do
+      post "/notifications", params: valid_payload, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "returns 401 Unauthorized when token has wrong audience or issuer" do
+      wrong_aud = InternalJwt.encode(issuer: "order_api", audience: "order_api")
+      post "/notifications", params: valid_payload, headers: { "Authorization" => "Bearer #{wrong_aud}" }, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      wrong_iss = InternalJwt.encode(issuer: "inventory_service", audience: "notification_service")
+      post "/notifications", params: valid_payload, headers: { "Authorization" => "Bearer #{wrong_iss}" }, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+
     it "creates a notification, enqueues delivery worker, and returns 201 Created" do
       expect {
-        post "/notifications", params: valid_payload, as: :json
+        post "/notifications", params: valid_payload, headers: internal_headers, as: :json
       }.to change(Notification, :count).by(1)
 
       expect(response).to have_http_status(:created)
@@ -51,18 +71,18 @@ RSpec.describe "Notifications API", type: :request do
       expect(json["status"]).to eq("pending")
 
       expect(DeliverNotificationWorker.jobs.size).to eq(1)
-      expect(DeliverNotificationWorker.jobs.first["args"]).to eq([json["id"]])
+      expect(DeliverNotificationWorker.jobs.first["args"]).to eq([ json["id"] ])
 
       DeliverNotificationWorker.drain
       expect(Notification.find(json["id"]).status).to eq("sent")
       expect(ActionMailer::Base.deliveries.size).to eq(1)
-      expect(ActionMailer::Base.deliveries.last.to).to eq(["user99@example.com"])
+      expect(ActionMailer::Base.deliveries.last.to).to eq([ "user99@example.com" ])
     end
 
     it "returns 422 Unprocessable Entity when save fails" do
       allow_any_instance_of(Notification).to receive(:save).and_return(false)
 
-      post "/notifications", params: { recipient_id: "user-1" }, as: :json
+      post "/notifications", params: { recipient_id: "user-1" }, headers: internal_headers, as: :json
 
       expect(response).to have_http_status(422)
     end
@@ -78,7 +98,7 @@ RSpec.describe "Notifications API", type: :request do
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
-      expect(json.map { |n| n["id"] }).to eq([newer.id, older.id])
+      expect(json.map { |n| n["id"] }).to eq([ newer.id, older.id ])
     end
   end
 end

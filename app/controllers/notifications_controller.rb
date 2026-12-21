@@ -1,4 +1,6 @@
 class NotificationsController < ApplicationController
+  before_action -> { authenticate_internal_service!(expected_audience: "notification_service", allowed_issuers: [ "order_api" ]) }, only: [ :create ]
+
   def index
     notifications = Notification.order(created_at: :desc)
     render json: notifications, status: :ok

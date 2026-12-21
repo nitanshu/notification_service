@@ -21,6 +21,6 @@ RSpec.describe Notification, type: :model do
     )
 
     expect(DeliverNotificationWorker.jobs.size).to eq(1)
-    expect(DeliverNotificationWorker.jobs.first["args"]).to eq([notification.id])
+    expect(DeliverNotificationWorker.jobs.first["args"]).to eq([ notification.id ])
   end
 end

@@ -36,7 +36,7 @@ RSpec.describe DeliverNotificationWorker do
 
     expect(ActionMailer::Base.deliveries.size).to eq(1)
     mail = ActionMailer::Base.deliveries.last
-    expect(mail.to).to eq(["user@example.com"])
+    expect(mail.to).to eq([ "user@example.com" ])
     expect(mail.subject).to eq("Order Confirmed")
     expect(mail.body.encoded).to include("Your order #123 is confirmed.")
   end
