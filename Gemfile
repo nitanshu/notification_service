@@ -60,3 +60,5 @@ gem "sidekiq", "~> 8.1"
 gem "jwt", "~> 3.5"
 
 gem "letter_opener", "~> 1.10", group: :development
+
+gem "karafka", ">= 2.6.0"
