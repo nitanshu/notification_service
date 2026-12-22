@@ -22,9 +22,9 @@ class KarafkaApp < Karafka::App
   )
 
   routes.draw do
-    consumer_group :notification_service_inventory_group do
-      topic :inventory do
-        consumer InventoryConsumer
+    consumer_group :notification_service_orders_group do
+      topic :orders do
+        consumer OrdersConsumer
       end
     end
   end
